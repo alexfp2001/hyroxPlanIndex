@@ -43,7 +43,7 @@ const RACE=new Date(2027,2,7),START=new Date(2026,11,21);
 /* Plan: 11 semanas, 2 salidas (A entre semana, B fin de semana) + 1 opcional */
 const W=[
 {f:"Vuelta a correr",k:"Semana de Navidad: solo volver a sentir las piernas.",
- A:["30' suave","Todo en Z2 del Garmin (puedes hablar). Si sube a Z3, anda 1' y sigue. Sin mirar el ritmo."],
+ A:["30' suave","Todo SUAVE: Z2, como mucho Z3 baja (puedes hablar). Si se dispara, anda 1' y sigue. Sin mirar el ritmo."],
  B:["Rodaje 6 km suave","Muy cómodo. Si al final te sobra, perfecto: esa es la idea."],
  O:["25' suave o 20' de fuerza","Fuerza: rutina de la pestaña Guía."]},
 {f:"Vuelta a correr",k:"Subimos un poco y metemos los primeros progresivos.",
@@ -55,25 +55,25 @@ const W=[
  B:["Rodaje 8 km suave",""],
  O:["30' suave o 20' de fuerza",""]},
 {f:"Base",k:"Semana de test: con el resultado ajustamos los ritmos.",
- A:["TEST 5 km","15' suave + 4 progresivos + 5 km lo más rápido que puedas MANTENER (que el último km sea el más rápido) + 10' suave. Apunta el tiempo en la pestaña Ritmos."],
+ A:["TEST 5 km","15' suave + 4 progresivos + 5 km lo más rápido que puedas MANTENER (que el último km sea el más rápido) + 10' suave. Apunta el tiempo y la FC máxima que veas en el Garmin: súmale 5 ppm y guárdala como tu FC máxima en la pestaña Ritmos."],
  B:["Rodaje 9 km suave",""],
  O:["30' suave o 20' de fuerza",""]},
 {f:"Construcción",k:"Primeros bloques a ritmo de media.",
  A:["3 × 6' a ritmo MEDIA","15' suave + 3 × 6' a ritmo MEDIA (2' suave entre medias) + 10' suave."],
- B:["Rodaje 11 km suave",""],
- O:["35' suave o 20' de fuerza",""]},
+ B:["Rodaje 11 km suave","Si en algún momento necesitas andar 1', anda: no pasa nada."],
+ O:["35' suave + 6 cuestas cortas","Al final, 6 × 20\" subiendo una cuesta a buen ritmo, bajando andando. La media de Salamanca tiene algún repecho."]},
 {f:"Construcción",k:"Kilómetros alegres y primera tirada con final a ritmo.",
  A:["4 × 1 km ALEGRE","15' suave + 4 × 1 km ALEGRE (2' trotando entre medias) + 10' suave."],
  B:["Tirada 13 km","11 km suave + 2 km a ritmo MEDIA."],
- O:["35' suave o 20' de fuerza",""]},
+ O:["20' de fuerza","Mejor fuerza que correr: esta semana ya tiene dos sesiones con ritmo."]},
 {f:"Descarga",d:1,k:"Semana más suave para asimilar. No añadas nada.",
  A:["35' suave + 4 progresivos",""],
  B:["Rodaje 10 km suave",""],
  O:["Paseo, bici o descanso",""]},
 {f:"Específica",k:"Bloques largos a ritmo de carrera.",
  A:["2 × 12' a ritmo MEDIA","15' suave + 2 × 12' a ritmo MEDIA (3' suave entre medias) + 10' suave."],
- B:["Tirada 15 km suave","Practica lo que vayas a comer y beber el día de la carrera."],
- O:["35' suave o 20' de fuerza",""]},
+ B:["Tirada 15 km suave","Practica lo que vayas a comer y beber el día de la carrera (un gel hacia el km 8-10)."],
+ O:["35' suave + 6 cuestas cortas","Igual que en la semana 5."]},
 {f:"Específica",k:"Semana más dura del plan.",
  A:["5 × 1 km ALEGRE","15' suave + 5 × 1 km ALEGRE (1'30\" trotando entre medias) + 10' suave."],
  B:["Tirada 17 km","14 km suave + 3 km a ritmo MEDIA. Prueba las zapatillas y la ropa de carrera."],
@@ -98,11 +98,11 @@ const fd=d=>d.toLocaleDateString("es-ES",{day:"numeric",month:"short"});
 const wkDates=i=>{const a=new Date(START.getTime()+i*7*day),b=new Date(a.getTime()+6*day);return fd(a)+" – "+fd(b)};
 const mmss=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 const nDone=i=>["A","B"].filter(k=>done[i+k]).length;
-const Z={su:["Z2",.60,.70],me:["Z3 alta–Z4 baja",.75,.85],al:["Z4",.85,.90]};
+const Z={su:["Z2 – Z3 baja",.65,.77],me:["Z4 baja",.82,.87],al:["Z4 alta",.87,.92]};
 const zt=k=>Z[k][0]+(fc?` · ${Math.round(fc*Z[k][1])}–${Math.round(fc*Z[k][2])} ppm`:"");
 /* Ritmos: base = 5K de test; por defecto ~28:30 hasta que haga el test */
 function paces(){const T=t5||1710,p=T/5;return{T,p,
- su:[p*1.25,p*1.35],me:[p*1.09,p*1.12],al:[p*1.03,p*1.06],hm:T*Math.pow(21.0975/5,1.06)}}
+ su:[p*1.25,p*1.35],me:[p*1.09,p*1.12],al:[p*1.03,p*1.06],hm:T*Math.pow(21.0975/5,1.08)}}
 function sesHTML(i,k,s){const id=i+k,on=!!done[id],tg=k=="O"?'<span class="tag op">Opcional</span>':'<span class="tag">Salida '+(k=="A"?"1 · entre semana":"2 · fin de semana")+'</span>';
  return`<div class="ses${on?" done":""}"><input type="checkbox" id="c${id}" data-c="${id}"${on?" checked":""}><label for="c${id}">${tg}<b>${s[0]}</b>${s[1]?`<span class="mu">${s[1]}</span>`:""}</label></div>`}
 function weekCard(i,open){const w=W[i],n=nDone(i),now=i==cur();
@@ -129,10 +129,11 @@ function R(){const m=q("m"),c=cur(),dl=Math.ceil((RACE-new Date())/day);let h=""
   <p class="mu">${t5?"":"Ahora mismo usan un 5 km estimado de 28:30. "}Si un día hace calor, viento o cuestas, ve por sensaciones y olvida el reloj.</p></div>
   <div class="card"><h2>Zonas del Garmin</h2><div class="mu">Las zonas Z1-Z5 son las de tu Garmin (por % de FC máxima). Si conoces tu FC máxima, escríbela y te salen las pulsaciones.</div>
   <div class="row" style="justify-content:flex-start;margin-top:10px"><input type="number" id="fcm" min="150" max="220" placeholder="ppm" value="${fc||""}"><button class="p" id="gfc">Guardar</button></div>
-  <ul><li><b>Semanas 1-4:</b> en los rodajes SUAVE guíate solo por la zona (Z2). Es normal que el ritmo salga más lento de lo que corrías antes.</li><li><b>Series y bloques:</b> guíate por el ritmo; la FC tarda en subir y en series cortas engaña.</li><li>Si en un rodaje SUAVE la FC se va a Z3, baja el ritmo o anda 1'.</li></ul></div>
-  <div class="card"><h2>Tiempo estimado en la media</h2><div class="big">${mmss(P.hm)}</div><div class="mu">Estimación a partir del 5 km. Para un primer objetivo, sal a ritmo MEDIA y decide en el km 15.</div></div>`}
+  <ul><li><b>Semanas 1-4:</b> en los rodajes SUAVE guíate solo por la FC (65-77 % de tu máxima). Es normal que el ritmo salga más lento de lo que corrías antes.</li><li><b>Series y bloques:</b> guíate por el ritmo; la FC tarda en subir y en series cortas engaña.</li><li>Si en un rodaje SUAVE la FC pasa del 77 % (Z3 alta), baja el ritmo o anda 1'.</li><li>Hasta que hagas el test, usa la FC máxima que te marque el Garmin.</li></ul></div>
+  <div class="card"><h2>Tiempo estimado en la media</h2><div class="big">${mmss(P.hm)}</div><div class="mu">Estimación prudente a partir del 5 km (con 2 días por semana la resistencia suele quedarse algo corta). Para un primer objetivo, sal a ritmo MEDIA y decide en el km 15.</div></div>`}
  else{h=`<h1>Guía</h1>
-  <div class="card"><h2>Cómo funciona</h2><ul><li><b>2 salidas por semana</b>: una entre semana (calidad) y otra el fin de semana (la larga). Deja al menos 2 días entre ellas.</li><li><b>La opcional</b> solo si te apetece y te encuentras bien. Saltártela no pasa nada.</li><li>Si un día no puedes, <b>no recuperes</b> la sesión ni hagas dos seguidas: sigue con la siguiente.</li><li>Si pierdes una semana entera, repite la anterior en vez de saltar adelante.</li></ul></div>
+  <div class="card"><h2>Cómo funciona</h2><ul><li><b>2 salidas por semana</b>: una entre semana (calidad) y otra el fin de semana (la larga). Deja al menos 2 días entre ellas.</li><li><b>La opcional</b> solo si te apetece y te encuentras bien. Saltártela no pasa nada.</li><li>Si un día no puedes, <b>no recuperes</b> la sesión ni hagas dos seguidas: sigue con la siguiente.</li><li>Si pierdes una semana entera, repite la anterior en vez de saltar adelante.</li><li><b>Días recomendados:</b> salida 1 martes o miércoles, salida 2 sábado o domingo. La opcional, nunca el día antes de la larga.</li></ul></div>
+  <div class="card"><h2>Zonas de FC</h2><ul><li>En el Garmin, configura las zonas por <b>% de FC máxima</b> (Z1 50-60 %, Z2 60-70 %, Z3 70-80 %, Z4 80-90 %, Z5 90-100 %).</li><li>La FC máxima que trae el reloj por defecto (220 − edad) suele fallar. Usa la del test de la semana 4 + 5 ppm.</li><li>SUAVE = 65-77 % · MEDIA = 82-87 % · ALEGRE = 87-92 %.</li><li>En días de calor o si has dormido mal, la FC sale más alta: baja el ritmo para mantener la zona.</li></ul></div>
   <div class="card"><h2>Antes de cada salida (5')</h2><ul><li>Andar rápido 2'</li><li>Balanceos de pierna adelante/atrás y laterales, 10 por pierna</li><li>10 zancadas andando y 10 elevaciones de talón</li></ul></div>
   <div class="card"><h2>Fuerza (20', la sesión opcional o después de correr)</h2><div class="mu">2-3 vueltas, sin prisa. Es lo que más ayuda a no lesionarse al volver a correr.</div><ul><li>Sentadilla 12</li><li>Puente de glúteo 15</li><li>Zancada atrás 8 por pierna</li><li>Elevación de talones a una pierna 12 por pierna</li><li>Plancha 30\"</li><li>Plancha lateral 20\" por lado</li></ul></div>
   <div class="card"><h2>Señales para parar</h2><ul><li>Dolor que te hace cambiar la forma de correr, o que va a más mientras corres.</li><li>Dolor en un punto concreto del hueso (espinilla, pie) o en el tendón de Aquiles.</li><li>Si pasa: 2-3 días sin correr, y si sigue, consulta con un fisio antes de volver.</li></ul><div class="mu">Las agujetas y el cansancio normal no cuentan.</div></div>
