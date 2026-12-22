@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>Paula · Media Maratón de Salamanca</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#141821;--mu:#667085;--bd:#e4e7ee;--ac:#2563eb;--ok:#3fb27f;--wa:#f59e42;--op:#8b5cf6}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1016;--card:#171b23;--tx:#eef1f7;--mu:#9aa3b5;--bd:#262c38;--ac:#7aa7ff;--op:#a78bfa}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+main{max-width:680px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:21px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 6px}h3{font-size:14px;margin:12px 0 4px}
+.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.card.now{border:2px solid var(--ac)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;color:#fff;background:var(--ac)}
+.chip.dl{background:var(--wa)}.chip.rc{background:#e5484d}
+.bar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ses{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}
+.ses:first-of-type{border-top:0}
+.ses input{width:24px;height:24px;margin-top:2px;accent-color:var(--ok);flex:none}
+.ses label{flex:1;cursor:pointer}
+.ses b{display:block}.ses.done label{opacity:.55}.ses.done b{text-decoration:line-through}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ac)}
+.tag.op{color:var(--op)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+input[type=number]{font:inherit;width:64px;padding:6px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-top:1px solid var(--bd);text-align:left;vertical-align:top}th{font-size:12px;color:var(--mu);border-top:0}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.big{font-size:28px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;max-width:170px;border:0;border-radius:0;padding:12px 4px;font-size:13px;color:var(--mu);background:none}
+nav button.on{color:var(--ac);font-weight:700}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+</style></head>
+<body><main id="m"></main>
+<nav><button data-t="s" class="on">🗓️ Semana</button><button data-t="p">📋 Plan</button><button data-t="r">⏱️ Ritmos</button><button data-t="g">📖 Guía</button></nav>
+<script>
+"use strict";
+const RACE=new Date(2027,2,7),START=new Date(2026,11,21);
+/* Plan: 11 semanas, 2 salidas (A entre semana, B fin de semana) + 1 opcional */
+const W=[
+{f:"Vuelta a correr",k:"Semana de Navidad: solo volver a sentir las piernas.",
+ A:["30' suave","Todo en Z2 del Garmin (puedes hablar). Si sube a Z3, anda 1' y sigue. Sin mirar el ritmo."],
+ B:["Rodaje 6 km suave","Muy cómodo. Si al final te sobra, perfecto: esa es la idea."],
+ O:["25' suave o 20' de fuerza","Fuerza: rutina de la pestaña Guía."]},
+{f:"Vuelta a correr",k:"Subimos un poco y metemos los primeros progresivos.",
+ A:["35' suave + 4 progresivos","Al final, 4 × 20\" acelerando poco a poco hasta rápido (no a tope), andando 1' entre ellos."],
+ B:["Rodaje 7 km suave",""],
+ O:["30' suave o 20' de fuerza",""]},
+{f:"Base",k:"Primer cambio de ritmo. Todo controlado.",
+ A:["Fartlek 40'","10' suave + 6 × (2' ALEGRE / 1' suave) + 12' suave."],
+ B:["Rodaje 8 km suave",""],
+ O:["30' suave o 20' de fuerza",""]},
+{f:"Base",k:"Semana de test: con el resultado ajustamos los ritmos.",
+ A:["TEST 5 km","15' suave + 4 progresivos + 5 km lo más rápido que puedas MANTENER (que el último km sea el más rápido) + 10' suave. Apunta el tiempo en la pestaña Ritmos."],
+ B:["Rodaje 9 km suave",""],
+ O:["30' suave o 20' de fuerza",""]},
+{f:"Construcción",k:"Primeros bloques a ritmo de media.",
+ A:["3 × 6' a ritmo MEDIA","15' suave + 3 × 6' a ritmo MEDIA (2' suave entre medias) + 10' suave."],
+ B:["Rodaje 11 km suave",""],
+ O:["35' suave o 20' de fuerza",""]},
+{f:"Construcción",k:"Kilómetros alegres y primera tirada con final a ritmo.",
+ A:["4 × 1 km ALEGRE","15' suave + 4 × 1 km ALEGRE (2' trotando entre medias) + 10' suave."],
+ B:["Tirada 13 km","11 km suave + 2 km a ritmo MEDIA."],
+ O:["35' suave o 20' de fuerza",""]},
+{f:"Descarga",d:1,k:"Semana más suave para asimilar. No añadas nada.",
+ A:["35' suave + 4 progresivos",""],
+ B:["Rodaje 10 km suave",""],
+ O:["Paseo, bici o descanso",""]},
+{f:"Específica",k:"Bloques largos a ritmo de carrera.",
+ A:["2 × 12' a ritmo MEDIA","15' suave + 2 × 12' a ritmo MEDIA (3' suave entre medias) + 10' suave."],
+ B:["Tirada 15 km suave","Practica lo que vayas a comer y beber el día de la carrera."],
+ O:["35' suave o 20' de fuerza",""]},
+{f:"Específica",k:"Semana más dura del plan.",
+ A:["5 × 1 km ALEGRE","15' suave + 5 × 1 km ALEGRE (1'30\" trotando entre medias) + 10' suave."],
+ B:["Tirada 17 km","14 km suave + 3 km a ritmo MEDIA. Prueba las zapatillas y la ropa de carrera."],
+ O:["30' suave","Solo si llegas fresca."]},
+{f:"Afinar",k:"Empezamos a bajar volumen para llegar fresca.",
+ A:["20' a ritmo MEDIA","15' suave + 20' seguidos a ritmo MEDIA + 10' suave."],
+ B:["Tirada 12 km","7 km suave + 5 km a ritmo MEDIA."],
+ O:["30' suave",""]},
+{f:"Carrera",r:1,k:"Semana de carrera: poco y suave. ¡A disfrutar!",
+ A:["30' suave + 4 × 1' a ritmo MEDIA","Martes o miércoles. Nada más intenso esta semana."],
+ B:["🏁 MEDIA MARATÓN DE SALAMANCA","Domingo 7 de marzo. Empieza más lenta de lo que te pida el cuerpo y aprieta desde el km 15."],
+ O:["15-20' muy suave el viernes","Solo para soltar piernas. Opcional de verdad."]}
+];
+const KM=[11,13,15,17,20,24,17,25,27,22,""];
+const q=id=>document.getElementById(id);
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=ld("pa-done",{}),t5=ld("pa-5k",null),fc=ld("pa-fc",null),tab="s",sel=null;
+const day=864e5,wkOf=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/(7*day));
+const cur=()=>Math.max(0,Math.min(W.length-1,wkOf(new Date())));
+const fd=d=>d.toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+const wkDates=i=>{const a=new Date(START.getTime()+i*7*day),b=new Date(a.getTime()+6*day);return fd(a)+" – "+fd(b)};
+const mmss=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const nDone=i=>["A","B"].filter(k=>done[i+k]).length;
+const Z={su:["Z2",.60,.70],me:["Z3 alta–Z4 baja",.75,.85],al:["Z4",.85,.90]};
+const zt=k=>Z[k][0]+(fc?` · ${Math.round(fc*Z[k][1])}–${Math.round(fc*Z[k][2])} ppm`:"");
+/* Ritmos: base = 5K de test; por defecto ~28:30 hasta que haga el test */
+function paces(){const T=t5||1710,p=T/5;return{T,p,
+ su:[p*1.25,p*1.35],me:[p*1.09,p*1.12],al:[p*1.03,p*1.06],hm:T*Math.pow(21.0975/5,1.06)}}
+function sesHTML(i,k,s){const id=i+k,on=!!done[id],tg=k=="O"?'<span class="tag op">Opcional</span>':'<span class="tag">Salida '+(k=="A"?"1 · entre semana":"2 · fin de semana")+'</span>';
+ return`<div class="ses${on?" done":""}"><input type="checkbox" id="c${id}" data-c="${id}"${on?" checked":""}><label for="c${id}">${tg}<b>${s[0]}</b>${s[1]?`<span class="mu">${s[1]}</span>`:""}</label></div>`}
+function weekCard(i,open){const w=W[i],n=nDone(i),now=i==cur();
+ const ch=w.r?'<span class="chip rc">Carrera</span>':w.d?'<span class="chip dl">Descarga</span>':`<span class="chip">${w.f}</span>`;
+ return`<div class="card${now?" now":""}" id="w${i}"><details${open?" open":""}><summary><div class="row"><div><h2>Semana ${i+1}${now?" · esta semana":""}</h2><div class="mu">${wkDates(i)}${KM[i]?" · ~"+KM[i]+" km":""}</div></div><div>${ch}<div class="mu" style="text-align:right">${n}/2 ✓${done[i+"O"]?" +1":""}</div></div></div></summary>
+ <p class="mu">${w.k}</p>${sesHTML(i,"A",w.A)}${sesHTML(i,"B",w.B)}${sesHTML(i,"O",w.O)}</details></div>`}
+function R(){const m=q("m"),c=cur(),dl=Math.ceil((RACE-new Date())/day);let h="";
+ const tot=W.length*2,dn=W.reduce((a,_,i)=>a+nDone(i),0);
+ if(tab=="s"){const i=sel==null?c:sel,P=paces();
+  h=`<h1>Hola, Paula 👋</h1><div class="mu">Media Maratón Ciudad de Salamanca · domingo 7 de marzo de 2027</div>
+  <div class="card"><div class="row"><div><div class="big">${dl>0?dl:0} días</div><div class="mu">para la carrera</div></div><div style="text-align:right"><div class="big">${dn}/${tot}</div><div class="mu">salidas hechas</div></div></div><div class="bar"><i style="width:${Math.round(dn/tot*100)}%"></i></div></div>
+  <div class="row"><button id="pv">◀</button><button id="hy">Esta semana</button><button id="nx">▶</button></div>
+  ${weekCard(i,true)}
+  <div class="card"><h2>Tus ritmos</h2><table><tr><td><b>SUAVE</b></td><td>${mmss(P.su[0])}–${mmss(P.su[1])} /km</td><td>${zt("su")}</td></tr><tr><td><b>MEDIA</b></td><td>${mmss(P.me[0])}–${mmss(P.me[1])} /km</td><td>${zt("me")}</td></tr><tr><td><b>ALEGRE</b></td><td>${mmss(P.al[0])}–${mmss(P.al[1])} /km</td><td>${zt("al")}</td></tr></table>
+  <div class="mu">${t5?"Calculados con tu test de 5 km.":"Orientativos hasta que hagas el test de la semana 4. En los rodajes SUAVE manda la zona del Garmin, no el ritmo."}</div></div>`}
+ else if(tab=="p"){h=`<h1>Plan completo</h1><div class="mu">11 semanas · 2 salidas + 1 opcional por semana. Toca una semana para abrirla.</div>`+W.map((_,i)=>weekCard(i,false)).join("")}
+ else if(tab=="r"){const P=paces(),mm=t5?Math.floor(t5/60):"",ss=t5?t5%60:"";
+  h=`<h1>Ritmos</h1><div class="card"><h2>Tu test de 5 km</h2><div class="mu">Lo haces en la semana 4. Escribe el tiempo y todos los ritmos se recalculan.</div>
+  <div class="row" style="justify-content:flex-start;margin-top:10px"><input type="number" id="m5" min="15" max="60" placeholder="min" value="${mm}"> : <input type="number" id="s5" min="0" max="59" placeholder="seg" value="${ss}"><button class="p" id="g5">Guardar</button>${t5?'<button id="x5">Borrar</button>':""}</div></div>
+  <div class="card"><table><tr><th>Ritmo</th><th>Por km</th><th>Garmin</th><th>Cómo se siente</th></tr>
+  <tr><td><b>SUAVE</b></td><td>${mmss(P.su[0])}–${mmss(P.su[1])}</td><td>${zt("su")}</td><td>Puedes hablar con frases largas. 3-4 de 10.</td></tr>
+  <tr><td><b>MEDIA</b></td><td>${mmss(P.me[0])}–${mmss(P.me[1])}</td><td>${zt("me")}</td><td>Ritmo de carrera. Frases cortas. 6 de 10.</td></tr>
+  <tr><td><b>ALEGRE</b></td><td>${mmss(P.al[0])}–${mmss(P.al[1])}</td><td>${zt("al")}</td><td>Solo palabras sueltas. 7-8 de 10.</td></tr></table>
+  <p class="mu">${t5?"":"Ahora mismo usan un 5 km estimado de 28:30. "}Si un día hace calor, viento o cuestas, ve por sensaciones y olvida el reloj.</p></div>
+  <div class="card"><h2>Zonas del Garmin</h2><div class="mu">Las zonas Z1-Z5 son las de tu Garmin (por % de FC máxima). Si conoces tu FC máxima, escríbela y te salen las pulsaciones.</div>
+  <div class="row" style="justify-content:flex-start;margin-top:10px"><input type="number" id="fcm" min="150" max="220" placeholder="ppm" value="${fc||""}"><button class="p" id="gfc">Guardar</button></div>
+  <ul><li><b>Semanas 1-4:</b> en los rodajes SUAVE guíate solo por la zona (Z2). Es normal que el ritmo salga más lento de lo que corrías antes.</li><li><b>Series y bloques:</b> guíate por el ritmo; la FC tarda en subir y en series cortas engaña.</li><li>Si en un rodaje SUAVE la FC se va a Z3, baja el ritmo o anda 1'.</li></ul></div>
+  <div class="card"><h2>Tiempo estimado en la media</h2><div class="big">${mmss(P.hm)}</div><div class="mu">Estimación a partir del 5 km. Para un primer objetivo, sal a ritmo MEDIA y decide en el km 15.</div></div>`}
+ else{h=`<h1>Guía</h1>
+  <div class="card"><h2>Cómo funciona</h2><ul><li><b>2 salidas por semana</b>: una entre semana (calidad) y otra el fin de semana (la larga). Deja al menos 2 días entre ellas.</li><li><b>La opcional</b> solo si te apetece y te encuentras bien. Saltártela no pasa nada.</li><li>Si un día no puedes, <b>no recuperes</b> la sesión ni hagas dos seguidas: sigue con la siguiente.</li><li>Si pierdes una semana entera, repite la anterior en vez de saltar adelante.</li></ul></div>
+  <div class="card"><h2>Antes de cada salida (5')</h2><ul><li>Andar rápido 2'</li><li>Balanceos de pierna adelante/atrás y laterales, 10 por pierna</li><li>10 zancadas andando y 10 elevaciones de talón</li></ul></div>
+  <div class="card"><h2>Fuerza (20', la sesión opcional o después de correr)</h2><div class="mu">2-3 vueltas, sin prisa. Es lo que más ayuda a no lesionarse al volver a correr.</div><ul><li>Sentadilla 12</li><li>Puente de glúteo 15</li><li>Zancada atrás 8 por pierna</li><li>Elevación de talones a una pierna 12 por pierna</li><li>Plancha 30\"</li><li>Plancha lateral 20\" por lado</li></ul></div>
+  <div class="card"><h2>Señales para parar</h2><ul><li>Dolor que te hace cambiar la forma de correr, o que va a más mientras corres.</li><li>Dolor en un punto concreto del hueso (espinilla, pie) o en el tendón de Aquiles.</li><li>Si pasa: 2-3 días sin correr, y si sigue, consulta con un fisio antes de volver.</li></ul><div class="mu">Las agujetas y el cansancio normal no cuentan.</div></div>
+  <div class="card"><h2>Día de carrera</h2><ul><li>Nada nuevo: ni zapatillas, ni ropa, ni geles que no hayas probado en las tiradas.</li><li>Desayuno 2-3 h antes, algo que ya conozcas.</li><li>Km 1-5 más despacio que el ritmo MEDIA. Km 5-15 a ritmo MEDIA. Desde el km 15, lo que quede.</li><li>Agua en los avituallamientos aunque no tengas sed. Si usas gel, hacia el km 8-10 y el 15.</li></ul></div>
+  <div class="card"><h2>Copia de seguridad</h2><div class="mu">El progreso se guarda en este móvil. Para pasarlo a otro dispositivo, copia el texto y pégalo allí.</div><div class="row" style="justify-content:flex-start;margin-top:8px"><button id="bx">Copiar progreso</button><button id="bi">Pegar progreso</button></div></div>`}
+ m.innerHTML=h;bind()}
+function bind(){const m=q("m");
+ m.querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{done[b.dataset.c]=b.checked;if(!b.checked)delete done[b.dataset.c];sv("pa-done",done);R()});
+ if(q("pv"))q("pv").onclick=()=>{sel=Math.max(0,(sel==null?cur():sel)-1);R()};
+ if(q("nx"))q("nx").onclick=()=>{sel=Math.min(W.length-1,(sel==null?cur():sel)+1);R()};
+ if(q("hy"))q("hy").onclick=()=>{sel=null;R()};
+ if(q("g5"))q("g5").onclick=()=>{const s=(+q("m5").value||0)*60+(+q("s5").value||0);if(s<900||s>3600){alert("Revisa el tiempo del 5 km");return}t5=s;sv("pa-5k",t5);R()};
+ if(q("gfc"))q("gfc").onclick=()=>{const v=+q("fcm").value;if(v<150||v>220){alert("Revisa la FC máxima");return}fc=v;sv("pa-fc",fc);R()};
+ if(q("x5"))q("x5").onclick=()=>{t5=null;localStorage.removeItem("pa-5k");R()};
+ if(q("bx"))q("bx").onclick=async()=>{const t=JSON.stringify({"pa-done":done,"pa-5k":t5,"pa-fc":fc});try{await navigator.clipboard.writeText(t);alert("Copiado")}catch(e){prompt("Copia este texto:",t)}};
+ if(q("bi"))q("bi").onclick=()=>{const t=prompt("Pega aquí el texto");if(!t)return;try{const o=JSON.parse(t);if(o["pa-done"])sv("pa-done",o["pa-done"]);if(o["pa-5k"])sv("pa-5k",o["pa-5k"]);if(o["pa-fc"])sv("pa-fc",o["pa-fc"]);location.reload()}catch(e){alert("Texto no válido")}};
+ if(tab=="p"){const e=q("w"+cur());e&&e.querySelector("details")&&(e.querySelector("details").open=true)}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));R();if(tab=="p"){const e=q("w"+cur());e?e.scrollIntoView():scrollTo(0,0)}else scrollTo(0,0)});
+R();
+</script></body></html>
