@@ -42,41 +42,41 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 const RACE=new Date(2027,2,7),START=new Date(2026,11,21);
 /* Plan: 11 semanas, 2 salidas (A entre semana, B fin de semana) + 1 opcional */
 const W=[
-{f:"Vuelta a correr",k:"Semana de Navidad: solo volver a sentir las piernas.",
- A:["30' suave","Todo SUAVE: Z2, como mucho Z3 baja (puedes hablar). Si se dispara, anda 1' y sigue. Sin mirar el ritmo."],
- B:["Rodaje 6 km suave","Muy cómodo. Si al final te sobra, perfecto: esa es la idea."],
+{f:"Vuelta a correr",k:"Semana de Navidad. Ya aguantaste 1 h seguida el domingo 20: ahora toca constancia, no correr más rápido.",
+ A:["35' suave","Todo SUAVE: Z2, como mucho Z3 baja (puedes hablar). Si se dispara, anda 1' y sigue. Sin mirar el ritmo."],
+ B:["Rodaje 8 km suave","Muy cómodo, como el del domingo 20. Si al final te sobra, perfecto: esa es la idea."],
  O:["25' suave o 20' de fuerza","Fuerza: rutina de la pestaña Guía."]},
 {f:"Vuelta a correr",k:"Subimos un poco y metemos los primeros progresivos.",
  A:["35' suave + 4 progresivos","Al final, 4 × 20\" acelerando poco a poco hasta rápido (no a tope), andando 1' entre ellos."],
- B:["Rodaje 7 km suave",""],
+ B:["Rodaje 8 km suave","Igual que la semana pasada, pero algo más suelta."],
  O:["30' suave o 20' de fuerza",""]},
 {f:"Base",k:"Primer cambio de ritmo. Todo controlado.",
  A:["Fartlek 40'","10' suave + 6 × (2' ALEGRE / 1' suave) + 12' suave."],
- B:["Rodaje 8 km suave",""],
+ B:["Rodaje 9 km suave",""],
  O:["30' suave o 20' de fuerza",""]},
 {f:"Base",k:"Semana de test: con el resultado ajustamos los ritmos.",
  A:["TEST 5 km","15' suave + 4 progresivos + 5 km lo más rápido que puedas MANTENER (que el último km sea el más rápido) + 10' suave. Apunta el tiempo y la FC máxima que veas en el Garmin: súmale 5 ppm y guárdala como tu FC máxima en la pestaña Ritmos."],
- B:["Rodaje 9 km suave",""],
+ B:["Rodaje 10 km suave","Deja al menos 2 días después del test."],
  O:["30' suave o 20' de fuerza",""]},
 {f:"Construcción",k:"Primeros bloques a ritmo de media.",
  A:["3 × 6' a ritmo MEDIA","15' suave + 3 × 6' a ritmo MEDIA (2' suave entre medias) + 10' suave."],
- B:["Rodaje 11 km suave","Si en algún momento necesitas andar 1', anda: no pasa nada."],
+ B:["Rodaje 12 km suave","Si en algún momento necesitas andar 1', anda: no pasa nada."],
  O:["35' suave + 6 cuestas cortas","Al final, 6 × 20\" subiendo una cuesta a buen ritmo, bajando andando. La media de Salamanca tiene algún repecho."]},
 {f:"Construcción",k:"Kilómetros alegres y primera tirada con final a ritmo.",
  A:["4 × 1 km ALEGRE","15' suave + 4 × 1 km ALEGRE (2' trotando entre medias) + 10' suave."],
- B:["Tirada 13 km","11 km suave + 2 km a ritmo MEDIA."],
+ B:["Tirada 14 km","12 km suave + 2 km a ritmo MEDIA."],
  O:["20' de fuerza","Mejor fuerza que correr: esta semana ya tiene dos sesiones con ritmo."]},
 {f:"Descarga",d:1,k:"Semana más suave para asimilar. No añadas nada.",
  A:["35' suave + 4 progresivos",""],
- B:["Rodaje 10 km suave",""],
+ B:["Rodaje 11 km suave","Semana de descarga: tranquila."],
  O:["Paseo, bici o descanso",""]},
 {f:"Específica",k:"Bloques largos a ritmo de carrera.",
  A:["2 × 12' a ritmo MEDIA","15' suave + 2 × 12' a ritmo MEDIA (3' suave entre medias) + 10' suave."],
- B:["Tirada 15 km suave","Practica lo que vayas a comer y beber el día de la carrera (un gel hacia el km 8-10)."],
+ B:["Tirada 16 km suave","Practica lo que vayas a comer y beber el día de la carrera (un gel hacia el km 8-10)."],
  O:["35' suave + 6 cuestas cortas","Igual que en la semana 5."]},
 {f:"Específica",k:"Semana más dura del plan.",
  A:["5 × 1 km ALEGRE","15' suave + 5 × 1 km ALEGRE (1'30\" trotando entre medias) + 10' suave."],
- B:["Tirada 17 km","14 km suave + 3 km a ritmo MEDIA. Prueba las zapatillas y la ropa de carrera."],
+ B:["Tirada 18 km","15 km suave + 3 km a ritmo MEDIA. Prueba las zapatillas y la ropa de carrera."],
  O:["30' suave","Solo si llegas fresca."]},
 {f:"Afinar",k:"Empezamos a bajar volumen para llegar fresca.",
  A:["20' a ritmo MEDIA","15' suave + 20' seguidos a ritmo MEDIA + 10' suave."],
@@ -87,7 +87,7 @@ const W=[
  B:["🏁 MEDIA MARATÓN DE SALAMANCA","Domingo 7 de marzo. Empieza más lenta de lo que te pida el cuerpo y aprieta desde el km 15."],
  O:["15-20' muy suave el viernes","Solo para soltar piernas. Opcional de verdad."]}
 ];
-const KM=[11,13,15,17,20,24,17,25,27,22,""];
+const KM=[13,14,16,18,21,25,18,26,28,22,""];
 const q=id=>document.getElementById(id);
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
